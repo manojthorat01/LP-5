@@ -1,0 +1,110 @@
+#include<iostream>
+#include<omp.h>
+#include<bits/stdc++.h>
+
+using namespace std;
+
+void sequential_bubble_sort(int arr[], int size) {
+
+    int array[size];
+
+    for(int i = 0; i < size; i++) {
+        array[i] = arr[i];
+    }
+
+    double start = omp_get_wtime();
+
+    for(int i = 0; i < size - 1; i++) {
+
+        for(int j = 0; j < size - i - 1; j++) {
+
+            if(array[j] > array[j + 1]) {
+                swap(array[j], array[j + 1]);
+            }
+        }
+    }
+
+    double end = omp_get_wtime();
+
+    cout << "\nSequential Bubble Sort:\n";
+
+    for(int i = 0; i < size; i++) {
+        cout << array[i] << " ";
+    }
+
+    cout << "\nTime Required: " << end - start << endl;
+}
+
+void parallel_bubble_sort(int arr[], int size) {
+
+    int array[size];
+
+    for(int i = 0; i < size; i++) {
+        array[i] = arr[i];
+    }
+
+    double start = omp_get_wtime();
+
+    for(int k = 0; k < size; k++) {
+
+        if(k % 2 == 0) {
+
+            #pragma omp parallel for
+            for(int i = 1; i < size - 1; i += 2) {
+
+                if(array[i] > array[i + 1]) {
+                    swap(array[i], array[i + 1]);
+                }
+            }
+        }
+        else {
+
+            #pragma omp parallel for
+            for(int i = 0; i < size - 1; i += 2) {
+
+                if(array[i] > array[i + 1]) {
+                    swap(array[i], array[i + 1]);
+                }
+            }
+        }
+    }
+
+    double end = omp_get_wtime();
+
+    cout << "\nParallel Bubble Sort:\n";
+
+    for(int i = 0; i < size; i++) {
+        cout << array[i] << " ";
+    }
+
+    cout << "\nTime Required: " << end - start << endl;
+}
+
+int main() {
+
+    int SIZE;
+    int MAX = 1000;
+
+    cout << "Enter size of array: ";
+    cin >> SIZE;
+
+    int array[SIZE];
+
+    for(int i = 0; i < SIZE; i++) {
+        array[i] = rand() % MAX;
+    }
+
+    cout << "\nInitial Array:\n";
+
+    for(int i = 0; i < SIZE; i++) {
+        cout << array[i] << " ";
+    }
+
+    cout << endl;
+
+    sequential_bubble_sort(array, SIZE);
+
+    parallel_bubble_sort(array, SIZE);
+
+    return 0;
+}
